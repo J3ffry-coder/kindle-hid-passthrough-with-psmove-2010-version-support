@@ -30,6 +30,8 @@ RUN pip install --no-cache-dir \
     click cryptography platformdirs prompt_toolkit pyee websockets \
     pyserial-asyncio pyserial libusb1 pyusb \
     && pip install --no-cache-dir --no-deps bumble==0.0.236
+# Accept L2CAP QoS option (0x03) instead of rejecting it (required for PS3 Move)
+RUN python3 -c "import inspect, bumble.l2cap as m; p = m.__file__; s = open(p).read(); idx = s.index('Reject unimplemented option'); print(s[max(0,idx-400):idx+400]); s2 = s.replace('if option.type == L2CAP_FLUSH_TIMEOUT_OPTION:', 'if option.type in (L2CAP_FLUSH_TIMEOUT_OPTION, L2CAP_QOS_OPTION):'); assert s2 != s, 'Pattern not found'; open(p, 'w').write(s2); print('Patched QoS successfully')"
 
 COPY .github/nuitka-plugins/ /build/nuitka-plugins/
 
