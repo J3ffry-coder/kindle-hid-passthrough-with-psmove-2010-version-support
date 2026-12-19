@@ -21,6 +21,8 @@ from logging_utils import errstr, log
 
 # HIDP DATA header, OUTPUT report type.
 HIDP_DATA_OUTPUT = 0xA2
+HIDP_SET_FEATURE = 0x53
+PSMOVE_ENABLE_REPORT = bytes([HIDP_SET_FEATURE, 0xF4, 0x42, 0x03, 0x00, 0x00])
 
 # An incoming peer that runs its own security procedure signals it by
 # encrypting the link or opening the HID channels, both well inside 1 s on
@@ -296,6 +298,16 @@ class ClassicMixin:
             await self._teardown_session(old)
 
         channels = session.channels
+            if "move" in self._format_device(session.raw_address).lower():
+            await channels.connect_control_channel()
+            await channels.connect_interrupt_channel()
+            channels.ctrl_channel.write(PSMOVE_INIT_CMD)
+            self._classic_set_report_protocol(session)
+            if not self._load_cached_descriptor(session):
+                await self._query_classic_sdp(session)
+            self._finalize_classic_hid(session)
+            return
+
 
         peer_driving = connection.role != Role.CENTRAL and await _wait_until(
             lambda: connection.is_encrypted or channels.intr_channel,
