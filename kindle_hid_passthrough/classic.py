@@ -298,7 +298,7 @@ class ClassicMixin:
             await self._teardown_session(old)
 
         channels = session.channels
-            if "move" in self._format_device(session.raw_address).lower():
+        if "move" in self._format_device(session.raw_address).lower():
             await channels.connect_control_channel()
             await channels.connect_interrupt_channel()
             channels.ctrl_channel.write(PSMOVE_INIT_CMD)
@@ -306,7 +306,7 @@ class ClassicMixin:
             if not self._load_cached_descriptor(session):
                 await self._query_classic_sdp(session)
             self._finalize_classic_hid(session)
-            return
+            return    
 
 
         peer_driving = connection.role != Role.CENTRAL and await _wait_until(
