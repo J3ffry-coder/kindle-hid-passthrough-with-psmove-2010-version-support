@@ -299,14 +299,14 @@ class ClassicMixin:
 
         channels = session.channels
         if "move" in self._format_device(session.raw_address).lower():
-            await channels.connect_control_channel()
-            await channels.connect_interrupt_channel()
-            channels.ctrl_channel.write(PSMOVE_INIT_CMD)
+            if not await _wait_until(lambda: channels.ctrl_channel and channels.intr_channel, 2.0):
+                raise InvalidStateError("[Classic] PS Move did not open HID channels")
+            channels.ctrl_channel.write(PSMOVE_ENABLE_REPORT)
             self._classic_set_report_protocol(session)
             if not self._load_cached_descriptor(session):
                 await self._query_classic_sdp(session)
             self._finalize_classic_hid(session)
-            return    
+            return
 
 
         peer_driving = connection.role != Role.CENTRAL and await _wait_until(
